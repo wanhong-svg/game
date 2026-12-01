@@ -854,6 +854,9 @@ def auto_run_once(browser_session, stake, timeout, output_path, candidates=None)
             groups.setdefault(group_key, candidate)
 
         for group_index, (group_key, probe) in enumerate(groups.items(), 1):
+            # Keep read-only monitoring alive between candidate checks while reusing
+            # the exact same Playwright contexts as the betting workflow.
+            browser_session.refresh_integrated_monitor()
             if _successful_bet_counts().get(event_id, 0) >= MAX_SUCCESSFUL_BETS_PER_EVENT:
                 browser_session.set_ignored_event_ids(set(ignored_event_ids) | {event_id})
                 break
