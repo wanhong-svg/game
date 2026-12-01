@@ -49,7 +49,7 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         previous = event(1)
         update = {"event_id": "1", "_raw_event": {"id": 1, "periods": {
             "0": {"overUnder": [{"oldLineId": 100, "lineId": 200, "points": "213.5",
-                "overOdds": "-105", "underOdds": "-109", "offline": False, "unavailable": False}]}}}
+                "overOdds": "-105", "underOdds": "-109", "offline": False, "unavailable": False}]}}}}}
         self.cache.apply("/today", False, 2, [update], response_at="t2")
         markets = self.cache.sources["/today"]["events"]["1"]["markets"]
         self.assertNotIn(("overUnder", "0", "100"), markets)
