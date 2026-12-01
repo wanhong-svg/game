@@ -1,0 +1,1272 @@
+{
+  "description": "Trimmed, credential-free real Pingbo H5 response sample from the repository's browser_auto_response trace. Only NBA league 487 and event 1639854975 are retained.",
+  "source_path": "/sports-service/sv/mobile/odds-today",
+  "snapshot_recorded_at": "2026-11-27T17:57:43.865+00:00",
+  "delta_recorded_at": "2026-11-27T18:02:20.217+00:00",
+  "snapshot": {
+    "sportId": 4,
+    "version": 1795802152381,
+    "refreshAll": true,
+    "leagues": [
+      {
+        "id": 487,
+        "name": "NBA",
+        "leagueCode": "nba",
+        "events": [
+          {
+            "id": 1639854975,
+            "parentId": 0,
+            "time": 1795824600000,
+            "participants": [
+              {
+                "name": "纽约尼克斯队",
+                "englishName": "New York Knicks",
+                "type": "HOME",
+                "fav": true
+              },
+              {
+                "name": "迈阿密热火",
+                "englishName": "Miami Heat",
+                "type": "AWAY",
+                "fav": false
+              }
+            ],
+            "moreBet": 128,
+            "periods": {
+              "0": {
+                "handicap": [
+                  {
+                    "lineId": 57706117868,
+                    "isAlt": true,
+                    "homeSpread": "-5.0",
+                    "awaySpread": "+5.0",
+                    "homeOdds": "+124",
+                    "awayOdds": "-145",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117866,
+                    "isAlt": true,
+                    "homeSpread": "-4.5",
+                    "awaySpread": "+4.5",
+                    "homeOdds": "+115",
+                    "awayOdds": "-135",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117864,
+                    "isAlt": true,
+                    "homeSpread": "-4.0",
+                    "awaySpread": "+4.0",
+                    "homeOdds": "+108",
+                    "awayOdds": "-126",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117862,
+                    "isAlt": true,
+                    "homeSpread": "-3.5",
+                    "awaySpread": "+3.5",
+                    "homeOdds": "+100",
+                    "awayOdds": "-117",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117858,
+                    "isAlt": true,
+                    "homeSpread": "-3.0",
+                    "awaySpread": "+3.0",
+                    "homeOdds": "-108",
+                    "awayOdds": "-108",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206556,
+                    "isAlt": false,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "homeOdds": "-115",
+                    "awayOdds": "+103",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117854,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "homeOdds": "-128",
+                    "awayOdds": "+110",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117850,
+                    "isAlt": true,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "homeOdds": "-139",
+                    "awayOdds": "+119",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117846,
+                    "isAlt": true,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "homeOdds": "-146",
+                    "awayOdds": "+124",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117844,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "homeOdds": "-161",
+                    "awayOdds": "+136",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117842,
+                    "isAlt": true,
+                    "homeSpread": "+1.5",
+                    "awaySpread": "-1.5",
+                    "homeOdds": "-168",
+                    "awayOdds": "+142",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "lineId": 57706117867,
+                    "isAlt": true,
+                    "overOdds": "+114",
+                    "underOdds": "-136",
+                    "points": "224.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117865,
+                    "isAlt": true,
+                    "overOdds": "+109",
+                    "underOdds": "-130",
+                    "points": "224",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117863,
+                    "isAlt": true,
+                    "overOdds": "+104",
+                    "underOdds": "-124",
+                    "points": "223.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117861,
+                    "isAlt": true,
+                    "overOdds": "-100",
+                    "underOdds": "-119",
+                    "points": "223",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117857,
+                    "isAlt": true,
+                    "overOdds": "-105",
+                    "underOdds": "-113",
+                    "points": "222.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206556,
+                    "isAlt": false,
+                    "overOdds": "-108",
+                    "underOdds": "-106",
+                    "points": "222",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117853,
+                    "isAlt": true,
+                    "overOdds": "-115",
+                    "underOdds": "-103",
+                    "points": "221.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117849,
+                    "isAlt": true,
+                    "overOdds": "-121",
+                    "underOdds": "+102",
+                    "points": "221",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117845,
+                    "isAlt": true,
+                    "overOdds": "-126",
+                    "underOdds": "+106",
+                    "points": "220.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117843,
+                    "isAlt": true,
+                    "overOdds": "-133",
+                    "underOdds": "+112",
+                    "points": "220",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117841,
+                    "isAlt": true,
+                    "overOdds": "-139",
+                    "underOdds": "+116",
+                    "points": "219.5",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "moneyLine": {
+                  "lineId": 3819206556,
+                  "homePrice": "-161",
+                  "awayPrice": "+142",
+                  "unavailable": false,
+                  "offline": false
+                },
+                "indexMainLineHdp": 5,
+                "indexMainLineOU": 5
+              },
+              "1": {
+                "handicap": [
+                  {
+                    "lineId": 57706117916,
+                    "isAlt": true,
+                    "homeSpread": "-3.5",
+                    "awaySpread": "+3.5",
+                    "homeOdds": "+123",
+                    "awayOdds": "-144",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117914,
+                    "isAlt": true,
+                    "homeSpread": "-3.0",
+                    "awaySpread": "+3.0",
+                    "homeOdds": "+114",
+                    "awayOdds": "-134",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117912,
+                    "isAlt": true,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "homeOdds": "+106",
+                    "awayOdds": "-123",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117910,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "homeOdds": "-103",
+                    "awayOdds": "-113",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206560,
+                    "isAlt": false,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "homeOdds": "-111",
+                    "awayOdds": "-101",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117908,
+                    "isAlt": true,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "homeOdds": "-125",
+                    "awayOdds": "+107",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117906,
+                    "isAlt": true,
+                    "homeSpread": "-0.5",
+                    "awaySpread": "+0.5",
+                    "homeOdds": "-136",
+                    "awayOdds": "+116",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117904,
+                    "isAlt": true,
+                    "homeSpread": "+0.5",
+                    "awaySpread": "-0.5",
+                    "homeOdds": "-160",
+                    "awayOdds": "+135",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117902,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "homeOdds": "-172",
+                    "awayOdds": "+145",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "lineId": 57706117915,
+                    "isAlt": true,
+                    "overOdds": "+120",
+                    "underOdds": "-144",
+                    "points": "116.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117913,
+                    "isAlt": true,
+                    "overOdds": "+113",
+                    "underOdds": "-134",
+                    "points": "116",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117911,
+                    "isAlt": true,
+                    "overOdds": "+104",
+                    "underOdds": "-124",
+                    "points": "115.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117909,
+                    "isAlt": true,
+                    "overOdds": "-103",
+                    "underOdds": "-115",
+                    "points": "115",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206560,
+                    "isAlt": false,
+                    "overOdds": "-109",
+                    "underOdds": "-105",
+                    "points": "114.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117907,
+                    "isAlt": true,
+                    "overOdds": "-120",
+                    "underOdds": "+101",
+                    "points": "114",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117905,
+                    "isAlt": true,
+                    "overOdds": "-128",
+                    "underOdds": "+108",
+                    "points": "113.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117903,
+                    "isAlt": true,
+                    "overOdds": "-139",
+                    "underOdds": "+116",
+                    "points": "113",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117901,
+                    "isAlt": true,
+                    "overOdds": "-148",
+                    "underOdds": "+123",
+                    "points": "112.5",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "moneyLine": {
+                  "lineId": 3819206560,
+                  "homePrice": "-144",
+                  "awayPrice": "+127",
+                  "unavailable": false,
+                  "offline": false
+                },
+                "indexMainLineHdp": 4,
+                "indexMainLineOU": 4
+              },
+              "3": {
+                "handicap": [
+                  {
+                    "lineId": 57706117946,
+                    "isAlt": true,
+                    "homeSpread": "-3.0",
+                    "awaySpread": "+3.0",
+                    "homeOdds": "+134",
+                    "awayOdds": "-164",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117944,
+                    "isAlt": true,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "homeOdds": "+118",
+                    "awayOdds": "-144",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117942,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "homeOdds": "+108",
+                    "awayOdds": "-131",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117940,
+                    "isAlt": true,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "homeOdds": "-104",
+                    "awayOdds": "-116",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206563,
+                    "isAlt": false,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "homeOdds": "-113",
+                    "awayOdds": "-103",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117938,
+                    "isAlt": true,
+                    "homeSpread": "-0.5",
+                    "awaySpread": "+0.5",
+                    "homeOdds": "-128",
+                    "awayOdds": "+105",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117936,
+                    "isAlt": true,
+                    "homeSpread": "+0.5",
+                    "awaySpread": "-0.5",
+                    "homeOdds": "-157",
+                    "awayOdds": "+128",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117934,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "homeOdds": "-180",
+                    "awayOdds": "+145",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117932,
+                    "isAlt": true,
+                    "homeSpread": "+1.5",
+                    "awaySpread": "-1.5",
+                    "homeOdds": "-195",
+                    "awayOdds": "+156",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "lineId": 57706117945,
+                    "isAlt": true,
+                    "overOdds": "+125",
+                    "underOdds": "-155",
+                    "points": "59.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117943,
+                    "isAlt": true,
+                    "overOdds": "+115",
+                    "underOdds": "-143",
+                    "points": "59",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117941,
+                    "isAlt": true,
+                    "overOdds": "+104",
+                    "underOdds": "-128",
+                    "points": "58.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117939,
+                    "isAlt": true,
+                    "overOdds": "-106",
+                    "underOdds": "-117",
+                    "points": "58",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206563,
+                    "isAlt": false,
+                    "overOdds": "-114",
+                    "underOdds": "-104",
+                    "points": "57.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117937,
+                    "isAlt": true,
+                    "overOdds": "-129",
+                    "underOdds": "+104",
+                    "points": "57",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117935,
+                    "isAlt": true,
+                    "overOdds": "-140",
+                    "underOdds": "+113",
+                    "points": "56.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117933,
+                    "isAlt": true,
+                    "overOdds": "-157",
+                    "underOdds": "+126",
+                    "points": "56",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117931,
+                    "isAlt": true,
+                    "overOdds": "-171",
+                    "underOdds": "+136",
+                    "points": "55.5",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "moneyLine": {
+                  "lineId": 3819206563,
+                  "homePrice": "-141",
+                  "awayPrice": "+120",
+                  "unavailable": false,
+                  "offline": false
+                },
+                "indexMainLineHdp": 4,
+                "indexMainLineOU": 4
+              },
+              "4": {
+                "handicap": [
+                  {
+                    "lineId": 57706117980,
+                    "isAlt": true,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "homeOdds": "+119",
+                    "awayOdds": "-145",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117978,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "homeOdds": "+108",
+                    "awayOdds": "-131",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117976,
+                    "isAlt": true,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "homeOdds": "-104",
+                    "awayOdds": "-117",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206566,
+                    "isAlt": false,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "homeOdds": "-113",
+                    "awayOdds": "-103",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117974,
+                    "isAlt": true,
+                    "homeSpread": "-0.5",
+                    "awaySpread": "+0.5",
+                    "homeOdds": "-127",
+                    "awayOdds": "+105",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117972,
+                    "isAlt": true,
+                    "homeSpread": "+0.5",
+                    "awaySpread": "-0.5",
+                    "homeOdds": "-157",
+                    "awayOdds": "+128",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117970,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "homeOdds": "-179",
+                    "awayOdds": "+144",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "lineId": 57706117979,
+                    "isAlt": true,
+                    "overOdds": "+119",
+                    "underOdds": "-148",
+                    "points": "58",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117977,
+                    "isAlt": true,
+                    "overOdds": "+107",
+                    "underOdds": "-132",
+                    "points": "57.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117975,
+                    "isAlt": true,
+                    "overOdds": "-102",
+                    "underOdds": "-121",
+                    "points": "57",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 3819206566,
+                    "isAlt": false,
+                    "overOdds": "-111",
+                    "underOdds": "-107",
+                    "points": "56.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117973,
+                    "isAlt": true,
+                    "overOdds": "-125",
+                    "underOdds": "+101",
+                    "points": "56",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117971,
+                    "isAlt": true,
+                    "overOdds": "-137",
+                    "underOdds": "+111",
+                    "points": "55.5",
+                    "unavailable": false,
+                    "offline": false
+                  },
+                  {
+                    "lineId": 57706117969,
+                    "isAlt": true,
+                    "overOdds": "-153",
+                    "underOdds": "+123",
+                    "points": "55",
+                    "unavailable": false,
+                    "offline": false
+                  }
+                ],
+                "moneyLine": {
+                  "lineId": 3819206566,
+                  "homePrice": "-140",
+                  "awayPrice": "+120",
+                  "unavailable": false,
+                  "offline": false
+                },
+                "indexMainLineHdp": 3,
+                "indexMainLineOU": 3
+              }
+            },
+            "homeTeamType": 1,
+            "awayTeamType": 0,
+            "parlayRestriction": 0,
+            "rotNum": "525",
+            "resultingUnit": "常规赛",
+            "hasLiveStream": false,
+            "hasScoreboard": false,
+            "hasTeamStats": false,
+            "originalResultingUnit": "Regular",
+            "live": false
+          }
+        ]
+      }
+    ]
+  },
+  "delta": {
+    "sportId": 4,
+    "version": 1795802499031,
+    "refreshAll": false,
+    "leagues": [],
+    "update": [
+      {
+        "sportId": 4,
+        "id": 487,
+        "seqNo": 0,
+        "events": [
+          {
+            "id": 1639854975,
+            "parentId": 0,
+            "time": 1795824600000,
+            "periods": {
+              "0": {
+                "handicap": [
+                  {
+                    "oldLineId": 57706117868,
+                    "lineId": 57706174653,
+                    "isAlt": true,
+                    "homeSpread": "-5.0",
+                    "awaySpread": "+5.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117866,
+                    "lineId": 57706174651,
+                    "isAlt": true,
+                    "homeSpread": "-4.5",
+                    "awaySpread": "+4.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117864,
+                    "lineId": 57706174649,
+                    "isAlt": true,
+                    "homeSpread": "-4.0",
+                    "awaySpread": "+4.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117862,
+                    "lineId": 57706174647,
+                    "isAlt": true,
+                    "homeSpread": "-3.5",
+                    "awaySpread": "+3.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117858,
+                    "lineId": 57706174643,
+                    "isAlt": true,
+                    "homeSpread": "-3.0",
+                    "awaySpread": "+3.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 3819206556,
+                    "lineId": 3819215636,
+                    "isAlt": false,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117854,
+                    "lineId": 57706174639,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117850,
+                    "lineId": 57706174635,
+                    "isAlt": true,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117846,
+                    "lineId": 57706174631,
+                    "isAlt": true,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117844,
+                    "lineId": 57706174629,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117842,
+                    "lineId": 57706174627,
+                    "isAlt": true,
+                    "homeSpread": "+1.5",
+                    "awaySpread": "-1.5",
+                    "offline": false,
+                    "unavailable": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "oldLineId": 57706117867,
+                    "lineId": 57706174652,
+                    "isAlt": true,
+                    "overOdds": "+112",
+                    "underOdds": "-133",
+                    "points": "224.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117865,
+                    "lineId": 57706174650,
+                    "isAlt": true,
+                    "overOdds": "+107",
+                    "underOdds": "-127",
+                    "points": "224",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117863,
+                    "lineId": 57706174648,
+                    "isAlt": true,
+                    "overOdds": "+102",
+                    "underOdds": "-121",
+                    "points": "223.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117861,
+                    "lineId": 57706174646,
+                    "isAlt": true,
+                    "overOdds": "-102",
+                    "underOdds": "-116",
+                    "points": "223",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117857,
+                    "lineId": 57706174642,
+                    "isAlt": true,
+                    "overOdds": "-107",
+                    "underOdds": "-111",
+                    "points": "222.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 3819206556,
+                    "lineId": 3819215636,
+                    "isAlt": false,
+                    "overOdds": "-110",
+                    "underOdds": "-104",
+                    "points": "222",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117853,
+                    "lineId": 57706174638,
+                    "isAlt": true,
+                    "overOdds": "-118",
+                    "underOdds": "-101",
+                    "points": "221.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117849,
+                    "lineId": 57706174634,
+                    "isAlt": true,
+                    "overOdds": "-124",
+                    "underOdds": "+104",
+                    "points": "221",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117845,
+                    "lineId": 57706174630,
+                    "isAlt": true,
+                    "overOdds": "-129",
+                    "underOdds": "+108",
+                    "points": "220.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117843,
+                    "lineId": 57706174628,
+                    "isAlt": true,
+                    "overOdds": "-136",
+                    "underOdds": "+114",
+                    "points": "220",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117841,
+                    "lineId": 57706174626,
+                    "isAlt": true,
+                    "overOdds": "-142",
+                    "underOdds": "+119",
+                    "points": "219.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  }
+                ],
+                "moneyLine": {
+                  "oldLineId": 3819206556,
+                  "lineId": 3819215636,
+                  "offline": false,
+                  "unavailable": false
+                },
+                "indexMainLineHdp": 5,
+                "indexMainLineOU": 5
+              },
+              "1": {
+                "handicap": [
+                  {
+                    "oldLineId": 57706117916,
+                    "lineId": 57706174669,
+                    "isAlt": true,
+                    "homeSpread": "-3.5",
+                    "awaySpread": "+3.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117914,
+                    "lineId": 57706174667,
+                    "isAlt": true,
+                    "homeSpread": "-3.0",
+                    "awaySpread": "+3.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117912,
+                    "lineId": 57706174665,
+                    "isAlt": true,
+                    "homeSpread": "-2.5",
+                    "awaySpread": "+2.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117910,
+                    "lineId": 57706174663,
+                    "isAlt": true,
+                    "homeSpread": "-2.0",
+                    "awaySpread": "+2.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 3819206560,
+                    "lineId": 3819215639,
+                    "isAlt": false,
+                    "homeSpread": "-1.5",
+                    "awaySpread": "+1.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117908,
+                    "lineId": 57706174661,
+                    "isAlt": true,
+                    "homeSpread": "-1.0",
+                    "awaySpread": "+1.0",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117906,
+                    "lineId": 57706174659,
+                    "isAlt": true,
+                    "homeSpread": "-0.5",
+                    "awaySpread": "+0.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117904,
+                    "lineId": 57706174657,
+                    "isAlt": true,
+                    "homeSpread": "+0.5",
+                    "awaySpread": "-0.5",
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117902,
+                    "lineId": 57706174655,
+                    "isAlt": true,
+                    "homeSpread": "+1.0",
+                    "awaySpread": "-1.0",
+                    "offline": false,
+                    "unavailable": false
+                  }
+                ],
+                "overUnder": [
+                  {
+                    "oldLineId": 57706117915,
+                    "lineId": 57706174668,
+                    "isAlt": true,
+                    "overOdds": "+118",
+                    "underOdds": "-142",
+                    "points": "116.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117913,
+                    "lineId": 57706174666,
+                    "isAlt": true,
+                    "overOdds": "+111",
+                    "underOdds": "-132",
+                    "points": "116",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117911,
+                    "lineId": 57706174664,
+                    "isAlt": true,
+                    "overOdds": "+102",
+                    "underOdds": "-122",
+                    "points": "115.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117909,
+                    "lineId": 57706174662,
+                    "isAlt": true,
+                    "overOdds": "-105",
+                    "underOdds": "-113",
+                    "points": "115",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 3819206560,
+                    "lineId": 3819215639,
+                    "isAlt": false,
+                    "overOdds": "-111",
+                    "underOdds": "-103",
+                    "points": "114.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117907,
+                    "lineId": 57706174660,
+                    "isAlt": true,
+                    "overOdds": "-122",
+                    "underOdds": "+102",
+                    "points": "114",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117905,
+                    "lineId": 57706174658,
+                    "isAlt": true,
+                    "overOdds": "-130",
+                    "underOdds": "+109",
+                    "points": "113.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117903,
+                    "lineId": 57706174656,
+                    "isAlt": true,
+                    "overOdds": "-141",
+                    "underOdds": "+118",
+                    "points": "113",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  },
+                  {
+                    "oldLineId": 57706117901,
+                    "lineId": 57706174654,
+                    "isAlt": true,
+                    "overOdds": "-150",
+                    "underOdds": "+125",
+                    "points": "112.5",
+                    "overSignal": -1,
+                    "underSignal": 1,
+                    "offline": false,
+                    "unavailable": false
+                  }
+                ],
+                "moneyLine": {
+                  "oldLineId": 3819206560,
+                  "lineId": 3819215639,
+                  "offline": false,
+                  "unavailable": false
+                },
+                "indexMainLineHdp": 4,
+                "indexMainLineOU": 4
+              }
+            },
+            "homeTeamType": 1,
+            "awayTeamType": 0,
+            "parlayRestriction": 0,
+            "hasLiveStream": false,
+            "hasScoreboard": false,
+            "live": false
+          }
+        ]
+      }
+    ]
+  }
+}
