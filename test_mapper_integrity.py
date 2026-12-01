@@ -1,5 +1,5 @@
 import unittest
-from op7_fb_eb_venue_mapper import event_summary, timestamp_ms, identify_venue, flatten_pingbo_markets
+from op7_fb_eb_venue_mapper import event_summary, timestamp_ms, identify_venue, flatten_pingbo_markets, extract_pingbo_events
 
 
 class MapperIntegrityTests(unittest.TestCase):
@@ -42,6 +42,36 @@ class MapperIntegrityTests(unittest.TestCase):
         rows = flatten_pingbo_markets(event)
         self.assertTrue(rows)
         self.assertTrue(all(r["observed_at_utc"] == event["observed_at_utc"] for r in rows))
+
+    def test_pingbo_nonempty_update_delta_uses_known_event_metadata(self):
+        payload = {"data": {"leagues": [], "refreshAll": False, "update": [
+            {"sportId": 4, "id": 487, "seqNo": 0, "events": [
+                {"id": 123, "time": 1795824600000, "periods": {"0": {
+                    "overUnder": [{"oldLineId": 100, "lineId": 200, "points": "213.5",
+                                   "offline": False, "unavailable": False}]
+                }}}
+            ]}
+        ]}}
+        known = {"123": {"home": "Boston Celtics", "away": "New York Knicks",
+                         "league": "NBA", "league_code": "nba"}}
+        rows = extract_pingbo_events(payload, include_updates=True, known_events=known)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["event_id"], "123")
+        self.assertEqual(rows[0]["home"], "Boston Celtics")
+        self.assertEqual(rows[0]["_raw_event"]["periods"]["0"]["overUnder"][0]["lineId"], 200)
+
+    def test_pingbo_unknown_sparse_update_is_not_guessed_as_nba(self):
+        payload = {"data": {"leagues": [], "refreshAll": False, "update": [
+            {"sportId": 4, "id": 999, "events": [{"id": 456, "live": True}]}
+        ]}}
+        self.assertEqual(extract_pingbo_events(payload, include_updates=True), [])
+
+    def test_pingbo_update_array_is_ignored_for_full_snapshot_mode(self):
+        payload = {"data": {"leagues": [], "refreshAll": True, "update": [
+            {"sportId": 4, "id": 487, "events": [{"id": 123}]}
+        ]}}
+        known = {"123": {"home": "Boston Celtics", "away": "New York Knicks", "league": "NBA"}}
+        self.assertEqual(extract_pingbo_events(payload, include_updates=False, known_events=known), [])
 
     def test_timestamp_seconds_and_milliseconds_are_normalized(self):
         self.assertEqual(timestamp_ms(1790000000), 1790000000000)
