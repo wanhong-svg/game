@@ -564,16 +564,12 @@ class BrowserSessionBridge:
             page.on("response", self._capture_op7_response)
         else:
             page.on("request", lambda req, f=family: live.capture_request(req, f))
-            page.on("response", self._capture_pingbo_response)
+            page.on("response", lambda response, p=page: self._capture_pingbo_response(response, p))
 
-    def _capture_pingbo_response(self, response):
+    def _capture_pingbo_response(self, response, page=None):
         """Capture Pingbo feeds and feed the integrated incremental monitor cache."""
-        try:
-            page = response.request.frame.page if response.request.frame else None
-            if page is not None:
-                live._pingbo_page_response(response, page)
-        except Exception:
-            pass
+        if page is not None:
+            live._pingbo_page_response(response, page)
         try:
             parsed = urlsplit(response.url)
             if parsed.path not in {"/sports-service/sv/mobile/odds-live",
