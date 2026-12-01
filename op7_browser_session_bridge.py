@@ -396,9 +396,25 @@ _PAGE_AUTO_SCROLL_SCRIPT = r"""
 class BrowserSessionBridge:
     """Own both persistent browser contexts for one CLI execution."""
 
-    def __init__(self, profiles_dir="browser_profiles", timeout=15):
+    def __init__(self, profiles_dir="browser_profiles", timeout=15, monitor_out_dir="live_snapshots", monitor_interval=20):
         self.profiles_dir = Path(profiles_dir)
         self.timeout = int(timeout)
+        self.monitor_out_dir = Path(monitor_out_dir)
+        self.monitor_interval = max(5, int(monitor_interval))
+        self._monitor_last_refresh = 0.0
+        self._monitor_last_fb_list = 0.0
+        self._monitor_last_fb_odds = 0.0
+        self._last_discovered_nba_events = []
+        self.monitor_out_dir.mkdir(parents=True, exist_ok=True)
+        live.PINGBO_CACHE_FILE = self.monitor_out_dir / "pingbo_market_cache.json"
+        live.PINGBO_ANALYSIS_DIR = self.monitor_out_dir / "pingbo_api_analysis"
+        live.PINGBO_ANALYSIS_DIR.mkdir(parents=True, exist_ok=True)
+        live.PINGBO_ANALYSIS_FILE = live.PINGBO_ANALYSIS_DIR / "pingbo_api_trace_integrated.jsonl"
+        live.PINGBO_ANALYSIS_FILE.touch(exist_ok=True)
+        try:
+            live.PINGBO_MARKET_CACHE.load_file(live.PINGBO_CACHE_FILE)
+        except Exception as exc:
+            raise RuntimeError(f"无法恢复 Pingbo 增量缓存：{type(exc).__name__}: {exc}") from exc
         self.playwright = None
         self.op7 = None
         self.pingbo = None
@@ -548,10 +564,12 @@ class BrowserSessionBridge:
             page.on("response", self._capture_op7_response)
         else:
             page.on("request", lambda req, f=family: live.capture_request(req, f))
-            page.on("response", self._capture_pingbo_response)
+            page.on("response", lambda response, p=page: self._capture_pingbo_response(response, p))
 
-    def _capture_pingbo_response(self, response):
-        """Capture sanitized schema diagnostics for Pingbo mobile odds feeds."""
+    def _capture_pingbo_response(self, response, page=None):
+        """Capture Pingbo feeds and feed the integrated incremental monitor cache."""
+        if page is not None:
+            live._pingbo_page_response(response, page)
         try:
             parsed = urlsplit(response.url)
             if parsed.path not in {"/sports-service/sv/mobile/odds-live",
@@ -627,6 +645,143 @@ class BrowserSessionBridge:
                   f"nba_event_count={len(events)}", flush=True)
         except Exception as exc:
             print("【pingBo】[RESPONSE] decode_failed", f"error={type(exc).__name__}", flush=True)
+
+    def refresh_integrated_monitor(self, force=False):
+        """Refresh read-only FB data and persist the EB/Pingbo feeds already owned by this session."""
+        now_mono = time.monotonic()
+        if not force and now_mono - self._monitor_last_refresh < self.monitor_interval:
+            return {"status": "SKIPPED_INTERVAL"}
+        self._monitor_last_refresh = now_mono
+        out = self.monitor_out_dir
+        stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        summary = {"observed_at_utc": stamp, "mode": "shared_browser_session", "fb": "NOT_CAPTURED"}
+
+        # FB is refreshed only when its exact read-only request template has been
+        # observed in the authenticated OP7 context. No endpoint is guessed.
+        fb_list_path = "/v1/match/getList"
+        fb_detail_path = "/v1/match/getMatchDetail"
+        if ("fb", fb_list_path) in live.CAPTURED_REQUESTS and "fb" in live.CAPTURED_ORIGINS:
+            try:
+                cfg_path = Path(__file__).with_name("refresh_config.json")
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+                op_cfg = cfg.get("op7") or {}
+                fb_body = op_cfg.get("fb_list_body") or {
+                    "size": 50, "sportId": 1, "type": 1, "orderBy": 1,
+                    "current": 1, "isPC": True, "languageType": "CMN",
+                }
+                fb_detail = op_cfg.get("fb_detail_template") or {
+                    "oddsType": 1, "languageType": "CMN",
+                }
+                if now_mono - self._monitor_last_fb_list >= self.monitor_interval:
+                    payload = live.request_json(
+                        self.op7, live.CAPTURED_ORIGINS["fb"] + fb_list_path, "POST",
+                        live.headers_env("OP7_READONLY_HEADERS_JSON"), body=fb_body,
+                        timeout_ms=self.timeout * 1000, family="fb",
+                    )
+                    fb_events = live.fb_events(payload)
+                    live.save_latest(out, "FB_events", fb_events)
+                    self._integrated_fb_events = fb_events
+                    self._monitor_last_fb_list = time.monotonic()
+                else:
+                    fb_events = getattr(self, "_integrated_fb_events", [])
+                if ("fb", fb_detail_path) in live.CAPTURED_REQUESTS and (
+                    now_mono - self._monitor_last_fb_odds >= self.monitor_interval
+                ):
+                    rows = []
+                    failures = 0
+                    for event in fb_events[:8]:
+                        body = dict(fb_detail)
+                        body["matchId"] = event["id"]
+                        try:
+                            detail_payload = live.request_json(
+                                self.op7, live.CAPTURED_ORIGINS["fb"] + fb_detail_path, "POST",
+                                live.headers_env("OP7_READONLY_HEADERS_JSON"), body=body,
+                                timeout_ms=self.timeout * 1000, family="fb",
+                            )
+                            markets, _bad = mapper.flatten_fb_markets(
+                                live.data_of(detail_payload), 2, event["id"]
+                            )
+                            for row in markets:
+                                row["observed_at_utc"] = stamp
+                            rows.extend(markets)
+                        except Exception as exc:
+                            failures += 1
+                            print(f"[集成监控] FB 盘口刷新失败 event={event.get('id')} error={type(exc).__name__}", file=sys.stderr)
+                    live.save_latest(
+                        out, "FB_markets", rows,
+                        "PARTIAL" if failures else "SUCCESS", {"failed_events": failures},
+                    )
+                    self._monitor_last_fb_odds = time.monotonic()
+                summary["fb"] = "SUCCESS"
+                summary["fb_event_count"] = len(getattr(self, "_integrated_fb_events", []))
+            except Exception as exc:
+                live.save_failure(out, "FB_events", exc)
+                summary["fb"] = "FAILED"
+                summary["fb_error_type"] = type(exc).__name__
+
+        # The betting discovery path already fetches fresh EB NBA list/detail/odds
+        # using this same browser context. Persist those exact responses rather than
+        # launching another Chromium profile or issuing duplicate odds requests.
+        eb_events = list(self._last_discovered_nba_events)
+        eb_markets = []
+        for event_id, record in list(self._odds_responses.items()):
+            try:
+                payload = record.get("response") or {}
+                data = live.data_of(payload)
+                market_items = self._detail_market_lists(data)
+                rows, _bad = mapper.flatten_eb_markets(market_items, 2, {})
+                for row in rows:
+                    row["event_id"] = str(event_id)
+                    row["venue"] = "EB"
+                    row["observed_at_utc"] = datetime.fromtimestamp(
+                        record.get("captured_at", time.time()), timezone.utc
+                    ).isoformat(timespec="milliseconds")
+                eb_markets.extend(rows)
+            except Exception:
+                continue
+        live.save_latest(out, "EB_events", eb_events, details={"source": "BrowserSessionBridge"})
+        live.save_latest(out, "EB_markets", eb_markets, details={"source": "captured_match_odds"})
+        summary["eb_event_count"] = len(eb_events)
+        summary["eb_market_count"] = len(eb_markets)
+
+        # The page response hook maintains independent odds-today / odds-live
+        # incremental snapshots. Flatten the cached market records without
+        # replacing a source with an empty delta.
+        pb_feeds = live.PINGBO_BROWSER_EVENT_FEEDS
+        pb_events_by_id = {}
+        pb_market_rows = []
+        for source, feed in list(pb_feeds.items()):
+            for event in feed.get("events", []):
+                if mapper.is_nba_league(event.get("league")):
+                    pb_events_by_id[str(event.get("event_id"))] = event
+            for event_id, markets in (feed.get("markets_by_event") or {}).items():
+                for market in (markets or {}).values():
+                    row = dict(market)
+                    row["venue"] = "PINGBO"
+                    row["event_id"] = str(event_id)
+                    row.setdefault("observed_at_utc", feed.get("last_response_at"))
+                    pb_market_rows.append(row)
+        if live.PINGBO_CACHE_FILE is not None:
+            live.PINGBO_MARKET_CACHE.save_file(live.PINGBO_CACHE_FILE)
+        pb_events = list(pb_events_by_id.values())
+        live.save_latest(
+            out, "Pingbo_events", {"events": pb_events, "markets": pb_market_rows},
+            details={
+                "source": "shared_browser_odds_today_odds_live",
+                "feeds": {
+                    path.rsplit("/", 1)[-1]: {
+                        "event_count": len(feed.get("events", [])),
+                        "last_response_at": feed.get("last_response_at"),
+                        "snapshot_captured_at": feed.get("snapshot_captured_at"),
+                        "http_status": feed.get("last_http_status", feed.get("http_status")),
+                    } for path, feed in pb_feeds.items()
+                },
+            },
+        )
+        summary["pingbo_event_count"] = len(pb_events)
+        summary["pingbo_market_count"] = len(pb_market_rows)
+        live.save_latest(out, "Integrated_monitor", summary)
+        return summary
 
     def __exit__(self, exc_type, exc, tb):
         self._pending_event_monitor_stop.set()
@@ -1342,6 +1497,7 @@ class BrowserSessionBridge:
             event for event_id, event in rows_by_id.items()
             if event_id not in self._ignored_event_ids
         ]
+        self._last_discovered_nba_events = list(eligible_rows)
         self._set_pending_event_snapshot("EB", eligible_rows)
         if self._ignored_event_ids:
             print(

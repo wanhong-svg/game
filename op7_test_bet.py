@@ -854,6 +854,9 @@ def auto_run_once(browser_session, stake, timeout, output_path, candidates=None)
             groups.setdefault(group_key, candidate)
 
         for group_index, (group_key, probe) in enumerate(groups.items(), 1):
+            # Keep read-only monitoring alive between candidate checks while reusing
+            # the exact same Playwright contexts as the betting workflow.
+            browser_session.refresh_integrated_monitor()
             if _successful_bet_counts().get(event_id, 0) >= MAX_SUCCESSFUL_BETS_PER_EVENT:
                 browser_session.set_ignored_event_ids(set(ignored_event_ids) | {event_id})
                 break
@@ -975,6 +978,8 @@ def main():
     parser.add_argument("--submit-test", action="store_true", help="send only after local-test guards pass")
     parser.add_argument("--timeout", type=int, default=15)
     parser.add_argument("--profiles-dir", default="browser_profiles")
+    parser.add_argument("--monitor-out", default="live_snapshots", help="integrated monitor snapshots/cache output directory")
+    parser.add_argument("--monitor-interval", type=int, default=20, help="read-only monitor refresh interval in seconds (minimum 5)")
     parser.add_argument("--output", help="write one discovered live selection JSON to this path")
     parser.add_argument("--selection-index", type=int, default=0, help="zero-based candidate index to write (default: 0)")
     parser.add_argument("--auto-run", action="store_true", help="discover, compare live odds, build input, and submit at most one qualifying order")
@@ -988,11 +993,16 @@ def main():
             "OP7_TEST_BET_BASE_URL",
             eb_config.get("bet_api_base_url") or eb_config["base_url"],
         ))
+        if args.monitor_interval < 5:
+            parser.error("--monitor-interval must be at least 5 seconds")
         from op7_browser_session_bridge import BrowserSessionBridge
         heartbeat_stop = threading.Event()
         heartbeat_thread = threading.Thread(target=_heartbeat, args=(heartbeat_stop,), daemon=True)
         heartbeat_thread.start()
-        with BrowserSessionBridge(profiles_dir=args.profiles_dir, timeout=args.timeout) as browser_session:
+        with BrowserSessionBridge(
+            profiles_dir=args.profiles_dir, timeout=args.timeout,
+            monitor_out_dir=args.monitor_out, monitor_interval=args.monitor_interval,
+        ) as browser_session:
             first_round = True
             while True:
                 try:
@@ -1016,6 +1026,8 @@ def main():
                     # Suppress diagnostics only; bridge prompts/stages use sys.__stdout__.
                     with contextlib.redirect_stdout(io.StringIO()):
                         candidates = browser_session.discover_nba_total_selections()
+                    monitor_status = browser_session.refresh_integrated_monitor(force=True)
+                    print("[集成监控]", json.dumps(monitor_status, ensure_ascii=False), flush=True)
                     _set_execution_stage("NBA 列表读取完成，准备处理 " + str(len(candidates)) + " 个盘口")
                     print("[执行节点]", f"本轮盘口发现完成，候选盘口数={len(candidates)}。", flush=True)
                     if candidates:
@@ -1029,9 +1041,12 @@ def main():
                 except Exception as exc:
                     print("[错误]", f"{type(exc).__name__}: {str(exc)[:400]}", flush=True)
                 # Wait only after the entire currently discovered NBA slate is processed.
-                _set_execution_stage("本轮结束，等待 120 秒后重新获取赛事列表")
-                print("[执行节点]", "本轮所有 NBA 赛事处理完毕，暂停 120 秒；随后重新获取当日赛事列表。", flush=True)
-                time.sleep(120)
+                _set_execution_stage("本轮结束，等待 120 秒；集成监控继续使用同一套浏览器刷新")
+                print("[执行节点]", "本轮所有 NBA 赛事处理完毕；等待期间集成监控继续刷新并保存快照，120 秒后重新获取赛事列表。", flush=True)
+                wait_deadline = time.monotonic() + 120
+                while time.monotonic() < wait_deadline:
+                    browser_session.refresh_integrated_monitor()
+                    time.sleep(min(5, max(0.2, wait_deadline - time.monotonic())))
         return
     if args.discover_nba:
         if args.input or args.submit_test:
