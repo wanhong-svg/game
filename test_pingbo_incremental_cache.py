@@ -58,6 +58,17 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         self.assertIn(("overUnder", "0", "200"), markets)
         self.assertEqual(len(markets), 1)
 
+    def test_delta_adds_new_market_without_old_line_id(self):
+        update = {"event_id": "1", "_raw_event": {"id": 1, "periods": {
+            "0": {"overUnder": [{"lineId": 101, "points": "214.5",
+                "overOdds": "-110", "underOdds": "-105",
+                "offline": False, "unavailable": False}]}}}}
+        self.cache.apply("/today", False, 2, [update], response_at="t2")
+        markets = self.cache.sources["/today"]["events"]["1"]["markets"]
+        self.assertIn(("overUnder", "0", "100"), markets)
+        self.assertIn(("overUnder", "0", "101"), markets)
+        self.assertEqual(len(markets), 2)
+
     def test_partial_update_preserves_omitted_odds_and_timestamp(self):
         update = {"event_id": "1", "_raw_event": {"id": 1, "periods": {
             "0": {"overUnder": [{"oldLineId": 100, "lineId": 200, "points": "213.5",
@@ -118,8 +129,8 @@ class PingboIncrementalCacheTests(unittest.TestCase):
                 unmatched_old_ids += 1
             self.assertNotIn(old_key, markets)
             self.assertIn((market_type, period, str(row["lineId"])), markets)
-        self.assertEqual(unmatched_old_ids, 4)
-        self.assertEqual(len(markets), len(initial_keys) + unmatched_old_ids)
+        self.assertEqual(unmatched_old_ids, 0)
+        self.assertEqual(len(markets), len(initial_keys))
 
         # Periods absent from the delta remain in the merged event/cache.
         self.assertIn(("overUnder", "3", str(
