@@ -732,7 +732,8 @@ class BrowserSessionBridge:
             try:
                 payload = record.get("response") or {}
                 data = live.data_of(payload)
-                rows, _bad = mapper.flatten_eb_markets(data, 2, {})
+                market_items = self._detail_market_lists(data)
+                rows, _bad = mapper.flatten_eb_markets(market_items, 2, {})
                 for row in rows:
                     row["event_id"] = str(event_id)
                     row["venue"] = "EB"
