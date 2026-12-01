@@ -1,8 +1,10 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from pingbo_incremental_cache import PingboFeedCache
+from op7_fb_eb_venue_mapper import extract_pingbo_events
 
 
 def event(eid, line=213.5, over="-105", under="-109", offline=False, unavailable=False):
@@ -72,6 +74,65 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         item = self.cache.sources["/today"]["events"]["1"]
         self.assertTrue(item["event"]["live"])
         self.assertIn(("overUnder", "0", "100"), item["markets"])
+
+    def test_real_nonempty_delta_migrates_40_markets_and_preserves_omitted_periods(self):
+        fixture_path = Path(__file__).with_name("pingbo_update_real_sample.json")
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        source = fixture["source_path"]
+        cache = PingboFeedCache()
+
+        snapshot_events = extract_pingbo_events(fixture["snapshot"])
+        self.assertEqual(len(snapshot_events), 1)
+        cache.apply(source, True, fixture["snapshot"]["version"], snapshot_events,
+                    response_at="snapshot-time")
+
+        known = cache.known_event_metadata(source)
+        delta_events = extract_pingbo_events(
+            fixture["delta"], include_updates=True, known_events=known)
+        self.assertEqual(len(delta_events), 1)
+        delta_event = delta_events[0]
+        delta_rows = [
+            row
+            for period in delta_event["_raw_event"]["periods"].values()
+            for market_type in ("handicap", "overUnder")
+            for row in period.get(market_type, [])
+        ]
+        self.assertEqual(len(delta_rows), 40)
+        self.assertTrue(all(row.get("oldLineId") is not None for row in delta_rows))
+
+        result = cache.apply(source, False, fixture["delta"]["version"], delta_events,
+                             response_at="delta-time", update_count=1)
+        self.assertEqual(result["action"], "merge_incremental_events")
+        item = result["events"]["1639854975"]
+        markets = item["markets"]
+        self.assertEqual(len(markets), 72)
+        for row in delta_rows:
+            old_key = next(
+                key for key in markets
+                if key[0] == next(
+                    market_type for market_type in ("handicap", "overUnder")
+                    if any(
+                        str(candidate.get("lineId")) == str(row["oldLineId"])
+                        for candidate in snapshot_events[0]["_raw_event"]["periods"][row_period].get(market_type, [])
+                    )
+                    for row_period in ("0", "1", "3", "4")
+                )
+                and key[2] == str(row["oldLineId"])
+            ) if False else None
+            market_type = "overUnder" if "points" in row else "handicap"
+            period = next(
+                period_key for period_key, period_data in delta_event["_raw_event"]["periods"].items()
+                if row in period_data.get(market_type, [])
+            )
+            self.assertNotIn((market_type, period, str(row["oldLineId"])), markets)
+            self.assertIn((market_type, period, str(row["lineId"])), markets)
+
+        # Periods absent from the delta remain in the merged event/cache.
+        self.assertIn(("overUnder", "3", str(
+            snapshot_events[0]["_raw_event"]["periods"]["3"]["overUnder"][0]["lineId"]
+        )), markets)
+        self.assertEqual(item["event"]["home"], "New York Knicks")
+        self.assertEqual(item["event"]["away"], "Miami Heat")
 
     def test_cache_round_trip_persists_source_and_tuple_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
