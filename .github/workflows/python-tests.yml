@@ -22,3 +22,15 @@ jobs:
         run: python -m compileall -q .
       - name: Run unit tests
         run: python -m unittest discover -v
+
+  pingbo-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Pingbo cache components
+        run: python -m py_compile pingbo_incremental_cache.py op7_fb_eb_venue_mapper.py op7_fb_eb_pingbo_live_refresh.py
+      - name: Run Pingbo cache and mapper tests
+        run: python -m unittest -v test_pingbo_incremental_cache.py test_mapper_integrity.py
