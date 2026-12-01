@@ -254,76 +254,80 @@ def _pingbo_participants(event):
             away_zh=name_zh or (name if name and re.search(r'[\u3400-\u9fff]',str(name)) else away_zh)
     return home,away,home_zh,away_zh
 
-def extract_pingbo_events(payload):
-    """Parse the confirmed mobile odds-today/odds-live leagues[].events[] schema.
-    Legacy compact/events tuple parsing remains only as a compatibility fallback.
+def extract_pingbo_events(payload, include_updates=False, known_events=None):
+    """Parse Pingbo full snapshots and, when explicitly requested, non-empty update[] deltas.
+
+    update[] is an array of league objects {sportId, id, seqNo, events[]}.
+    Incremental event rows may omit participant names; only reuse metadata for
+    event IDs already present in the same source cache.
     """
     root=payload.get('data') if isinstance(payload,dict) and 'data' in payload else payload
+    if not isinstance(root,dict):
+        return []
+    known_events=known_events or {}
     found=[]
-    leagues=root.get('leagues',[]) if isinstance(root,dict) else []
+    leagues=root.get('leagues',[])
+    league_meta={}
     if isinstance(leagues,list):
         for league in leagues:
-            if not isinstance(league,dict): continue
-            league_code=str(first(league,'leagueCode','code') or '').strip().lower()
-            league_name=first(league,'leagueName','name','leagueCode') or league_code
-            for event in league.get('events',[]) or []:
-                if not isinstance(event,dict): continue
-                home,away,home_zh,away_zh=_pingbo_participants(event)
-                # The page can scope the feed by leagueIds while the response
-                # omits a textual leagueCode. Accept that event only when BOTH
-                # participants resolve to known NBA teams.
-                confirmed_nba=(league_code=='nba' or
-                    (nba_team_id(home) is not None and nba_team_id(away) is not None))
-                if not confirmed_nba: continue
-                event_id=first(event,'id','eventId')
-                if not event_id or not home or not away: continue
-                if not league_name or str(league_name).lower()=='none':
-                    league_name='NBA'
-                found.append({
-                    'venue':'PINGBO','event_id':str(event_id),'home':str(home),'away':str(away),
-                    'home_zh':str(home_zh) if home_zh else None,'away_zh':str(away_zh) if away_zh else None,
-                    'league':str(league_name),'league_code':league_code,
-                    'sport':'Basketball','start_time_ms':first(event,'time','startTime','start_time'),
-                    '_raw_event':event,'_raw_markets':event.get('periods',{})
-                })
-        unique={e['event_id']:e for e in found}
-        return list(unique.values())
+            if isinstance(league,dict):
+                league_id=first(league,'id','leagueId')
+                if league_id is not None:
+                    league_meta[str(league_id)]=league
 
-    # Older compact/events schema: retained only for other legacy monitor users.
-    legacy=[]
-    league_keys=('league','leagueName','league_name','competition','competitionName',
-                 'competition_name','tournament','tournamentName','tn','tnjc')
-    def rec(x, context=None):
-        context=dict(context or {})
-        if isinstance(x,list):
-            if len(x)>=9 and isinstance(x[1],str) and isinstance(x[2],str) and isinstance(x[8],dict):
-                legacy.append({'venue':'PINGBO','event_id':str(x[0]),'home':x[1],'away':x[2],
-                  'league':context.get('league'),'sport':context.get('sport'),
-                  'raw_status':x[3] if len(x)>3 else None,'start_time_ms':x[4] if len(x)>4 else None,
-                  'market_keys':sorted(x[8].keys()),'raw_tuple_length':len(x),'_raw_markets':x[8]})
-            else:
-                for z in x: rec(z,context)
-        elif isinstance(x,dict):
-            for key in league_keys:
-                value=x.get(key)
-                if isinstance(value,(str,int,float)) and str(value).strip():
-                    context['league']=str(value); break
-                if isinstance(value,dict):
-                    nested=first(value,'na','nm','name','leagueName')
-                    if nested not in (None,''): context['league']=str(nested); break
-            if not context.get('league'):
-                league_obj=x.get('lg') or x.get('leagueInfo') or x.get('league_info')
-                if isinstance(league_obj,dict):
-                    nested=first(league_obj,'na','nm','name','leagueName')
-                    if nested not in (None,''): context['league']=str(nested)
-            for key in ('sport','sportName','sport_name','csna'):
-                value=x.get(key)
-                if isinstance(value,(str,int,float)) and str(value).strip():
-                    context['sport']=str(value); break
-            for z in x.values():
-                if isinstance(z,(dict,list)): rec(z,context)
-    rec(root)
-    unique={e['event_id']:e for e in legacy}
+    def append_event(event, league=None, league_id=None):
+        if not isinstance(event,dict):
+            return
+        league=league if isinstance(league,dict) else {}
+        event_id=first(event,'id','eventId')
+        if event_id is None:
+            return
+        event_id=str(event_id)
+        known=known_events.get(event_id,{})
+        home,away,home_zh,away_zh=_pingbo_participants(event)
+        home=home or known.get('home')
+        away=away or known.get('away')
+        home_zh=home_zh or known.get('home_zh')
+        away_zh=away_zh or known.get('away_zh')
+        league_code=str(first(league,'leagueCode','code') or known.get('league_code') or '').strip().lower()
+        league_name=first(league,'leagueName','name','leagueCode') or known.get('league') or league_code
+        # A scoped league code or two resolved NBA team identities are accepted.
+        # For sparse deltas, a known event ID is sufficient only within this source.
+        confirmed_nba=(league_code=='nba' or
+            (nba_team_id(home) is not None and nba_team_id(away) is not None) or
+            event_id in known_events)
+        if not confirmed_nba or not home or not away:
+            return
+        if not league_name or str(league_name).lower()=='none':
+            league_name='NBA'
+        found.append({
+            'venue':'PINGBO','event_id':event_id,'home':str(home),'away':str(away),
+            'home_zh':str(home_zh) if home_zh else None,'away_zh':str(away_zh) if away_zh else None,
+            'league':str(league_name),'league_code':league_code or 'nba',
+            'league_id':str(league_id) if league_id is not None else known.get('league_id'),
+            'sport':'Basketball','start_time_ms':first(event,'time','startTime','start_time') or known.get('start_time_ms'),
+            '_raw_event':event,'_raw_markets':event.get('periods',{})
+        })
+
+    if isinstance(leagues,list):
+        for league in leagues:
+            if not isinstance(league,dict):
+                continue
+            for event in league.get('events',[]) or []:
+                append_event(event,league,first(league,'id','leagueId'))
+
+    if include_updates:
+        updates=root.get('update')
+        if isinstance(updates,list):
+            for update in updates:
+                if not isinstance(update,dict) or not isinstance(update.get('events'),list):
+                    continue
+                league_id=first(update,'id','leagueId')
+                league=league_meta.get(str(league_id),{})
+                for event in update['events']:
+                    append_event(event,league,league_id)
+
+    unique={e['event_id']:e for e in found}
     return list(unique.values())
 
 def _pingbo_decimal_odds(value):
