@@ -254,6 +254,7 @@ PINGBO_PAGE_REQUEST_LAST={}
 # an empty leagues array while odds-today still contains the page's event list.
 PINGBO_BROWSER_EVENT_FEEDS={}
 PINGBO_MARKET_CACHE=PingboFeedCache()
+PINGBO_CACHE_FILE=None
 PINGBO_ANALYSIS_LOCK=threading.Lock()
 PINGBO_ODDS_PATHS=('/sports-service/sv/mobile/odds-live','/sports-service/sv/mobile/odds-today')
 
@@ -318,10 +319,16 @@ def _pingbo_cache_page_feed(path, decoded, browser_events, http_status):
   }
  }
  action=result['action']
+ if PINGBO_CACHE_FILE is not None:
+  try:
+   PINGBO_MARKET_CACHE.save_file(PINGBO_CACHE_FILE)
+  except Exception as persist_exc:
+   print(f'[Pingbo缓存] 持久化失败：{type(persist_exc).__name__}: {persist_exc}',file=sys.stderr,flush=True)
  _analysis_append({'kind':'browser_event_parse_summary','path':path,
   'http_status':http_status,'refreshAll':refresh_all,
   'version':result.get('version'),'league_count':len(leagues) if isinstance(leagues,list) else 0,
-  'update_count':update_count,'league_names':[str(x.get('name')) for x in leagues if isinstance(x,dict) and x.get('name')][:30] if isinstance(leagues,list) else [],
+  'update_count':update_count,'update_schema_recognized':isinstance(updates,list) and all(isinstance(x,dict) and isinstance(x.get('events'),list) for x in updates),
+  'league_names':[str(x.get('name')) for x in leagues if isinstance(x,dict) and x.get('name')][:30] if isinstance(leagues,list) else [],
   'parsed_event_count':len(browser_events),
   'parsed_live_event_count':sum(1 for x in browser_events if x.get('live') is True),
   'parsed_market_row_count':sum(len(mapper.flatten_pingbo_markets(x)) for x in browser_events),
@@ -348,7 +355,11 @@ def _pingbo_page_response(response, page):
   # no-change/update responses (refreshAll=False). Never replace a snapshot
   # with an empty delta.
   decoded=unwrap(payload)
-  browser_events=mapper.extract_pingbo_events(decoded)
+  root=decoded.get('data') if isinstance(decoded,dict) and isinstance(decoded.get('data'),dict) else decoded
+  refresh_all=root.get('refreshAll') if isinstance(root,dict) else None
+  known_events=PINGBO_MARKET_CACHE.known_event_metadata(parsed.path)
+  browser_events=mapper.extract_pingbo_events(
+   decoded, include_updates=(refresh_all is False), known_events=known_events)
   _pingbo_cache_page_feed(parsed.path,decoded,browser_events,response.status)
   ui_text=''
   try: ui_text=page.locator('body').inner_text(timeout=1500)[:100000]
@@ -682,7 +693,13 @@ def main():
    'max_events':{'FB':a.fb_max_events,'EB':a.eb_max_events},'bet_or_order_endpoints':'NOT ALLOWED'},ensure_ascii=False,indent=2)); return
  profiles=Path(a.profiles_dir); (profiles/'op7').mkdir(parents=True,exist_ok=True); (profiles/'pingbo').mkdir(parents=True,exist_ok=True)
  out=Path(a.out); oh=headers_env('OP7_READONLY_HEADERS_JSON'); ph=headers_env('PINGBO_READONLY_HEADERS_JSON')
- global PINGBO_ANALYSIS_DIR,PINGBO_ANALYSIS_FILE
+ global PINGBO_ANALYSIS_DIR,PINGBO_ANALYSIS_FILE,PINGBO_CACHE_FILE
+ PINGBO_CACHE_FILE=out/'pingbo_market_cache.json'
+ try:
+  restored=PINGBO_MARKET_CACHE.load_file(PINGBO_CACHE_FILE)
+  if restored: print(f'[Pingbo缓存] 已恢复本地缓存：{PINGBO_CACHE_FILE.resolve()}')
+ except Exception as cache_exc:
+  raise RuntimeError(f'Pingbo cache could not be restored safely: {cache_exc}') from cache_exc
  PINGBO_ANALYSIS_DIR=Path(os.environ.get('PINGBO_API_ANALYSIS_DIR',str(out/'pingbo_api_analysis')))
  PINGBO_ANALYSIS_DIR.mkdir(parents=True,exist_ok=True)
  stamp=datetime.now().strftime('%Y%m%d_%H%M%S')+f'_{time.time_ns()%1_000_000_000:09d}'
