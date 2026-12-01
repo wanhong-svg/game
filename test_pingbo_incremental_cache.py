@@ -107,18 +107,6 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         markets = item["markets"]
         self.assertEqual(len(markets), 72)
         for row in delta_rows:
-            old_key = next(
-                key for key in markets
-                if key[0] == next(
-                    market_type for market_type in ("handicap", "overUnder")
-                    if any(
-                        str(candidate.get("lineId")) == str(row["oldLineId"])
-                        for candidate in snapshot_events[0]["_raw_event"]["periods"][row_period].get(market_type, [])
-                    )
-                    for row_period in ("0", "1", "3", "4")
-                )
-                and key[2] == str(row["oldLineId"])
-            ) if False else None
             market_type = "overUnder" if "points" in row else "handicap"
             period = next(
                 period_key for period_key, period_data in delta_event["_raw_event"]["periods"].items()
