@@ -85,6 +85,7 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         self.assertEqual(len(snapshot_events), 1)
         cache.apply(source, True, fixture["snapshot"]["version"], snapshot_events,
                     response_at="snapshot-time")
+        initial_keys = set(cache.sources[source]["events"]["1639854975"]["markets"])
 
         known = cache.known_event_metadata(source)
         delta_events = extract_pingbo_events(
@@ -105,15 +106,20 @@ class PingboIncrementalCacheTests(unittest.TestCase):
         self.assertEqual(result["action"], "merge_incremental_events")
         item = result["events"]["1639854975"]
         markets = item["markets"]
-        self.assertEqual(len(markets), 72)
+        unmatched_old_ids = 0
         for row in delta_rows:
             market_type = "overUnder" if "points" in row else "handicap"
             period = next(
                 period_key for period_key, period_data in delta_event["_raw_event"]["periods"].items()
                 if row in period_data.get(market_type, [])
             )
-            self.assertNotIn((market_type, period, str(row["oldLineId"])), markets)
+            old_key = (market_type, period, str(row["oldLineId"]))
+            if old_key not in initial_keys:
+                unmatched_old_ids += 1
+            self.assertNotIn(old_key, markets)
             self.assertIn((market_type, period, str(row["lineId"])), markets)
+        self.assertEqual(unmatched_old_ids, 4)
+        self.assertEqual(len(markets), len(initial_keys) + unmatched_old_ids)
 
         # Periods absent from the delta remain in the merged event/cache.
         self.assertIn(("overUnder", "3", str(
